@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <link rel="icon" href="logo.jpg" type="image/png">
+<title>MIL FLEURS Clan Website</title>
+<style>
+    :root {
+        --bg: #000000;
+        --card: rgba(0,0,0,0.65);
+        --text: #dbd3d3;
+        --accent: #b37bff;
+        --hover: #9a4dff;
+    }
+    .light-theme {
+        --bg: #1a0d29;
+        --card: rgba(100, 50, 150, 0.7);
+        --text: #f0e6ff;
+        --accent: #b37bff;
+        --hover: #e0b3ff;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Orbitron', sans-serif;
+        color: var(--text);
+        transition: 0.3s ease;
+        background: url('bglogo.jpg') center/cover fixed no-repeat;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Animated background overlay */
+    body::after {
+        content: '';
+        position: fixed;
+        top:0; left:0;
+        width:100%; height:100%;
+        background: linear-gradient(270deg, rgba(179,123,255,0.2), rgba(154,77,255,0.2), rgba(179,123,255,0.2));
+        z-index: 0;
+        animation: movebg 20s linear infinite;
+        pointer-events: none;
+    }
+    @keyframes movebg {
+        0% {background-position:0% 50%;}
+        50% {background-position:100% 50%;}
+        100% {background-position:0% 50%;}
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(0, 0, 0, 0.85);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 0 20px var(--accent);
+    }
+    nav .logo-container { display: flex; align-items: center; gap: 10px; flex: 1; }
+    nav h1 { font-size: 1.5rem; margin: 0; color: var(--accent); text-shadow: 0 0 5px var(--accent); }
+    nav ul { display: flex; flex-wrap: wrap; gap: 15px; list-style: none; margin:0; padding:0; justify-content: flex-end; flex: 2; }
+    nav ul li a { text-decoration: none; color: var(--text); font-size: 16px; transition: 0.3s; text-shadow: 0 0 5px var(--accent); }
+    nav ul li a:hover { color: var(--hover); text-shadow: 0 0 15px var(--hover); }
+    .theme-toggle { background: var(--accent); border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; color: #fff; transition: 0.3s; font-size: 14px; }
+    .theme-toggle:hover { opacity: 0.85; }
+
+    .section { padding: 140px 20px 50px; z-index:1; position: relative; }
+    h2.section-title { text-align: center; font-size: 2rem; letter-spacing: 2px; margin-bottom: 20px; color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+
+    /* Flip cards */
+    .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; perspective: 1000px; }
+    .member-card {
+        width: 100%;
+        height: 320px;
+        cursor: pointer;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.8s;
+    }
+    .member-card:hover { transform: rotateY(180deg); }
+    .member-front, .member-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--accent);
+        box-shadow: 0 0 20px var(--accent);
+        background: var(--card);
+        padding: 10px;
+    }
+    .member-front img { width: 100%; height: 160px; border-radius: 10px; margin-bottom:10px; }
+    .member-back { transform: rotateY(180deg); text-align:center; }
+
+    /* Cards for leaderboard and events */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+    .card { background: var(--card); padding: 15px; border-radius: 12px; text-align: center; border: 1px solid var(--accent); box-shadow: 0 0 10px var(--accent); transition: 0.3s; }
+    .card:hover { box-shadow: 0 0 25px var(--accent); transform: translateY(-5px) scale(1.02); }
+
+    /* Contact Form */
+    .contact-form { max-width: 500px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
+    .contact-form input, .contact-form textarea { padding: 10px; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--text); }
+    .contact-form button { background: var(--accent); border: none; color: #fff; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+    .contact-form button:hover { opacity: 0.85; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 2000; padding-top: 100px; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.85); }
+    .modal-content { background-color: var(--card); margin: auto; padding: 20px; border: 1px solid var(--accent); width: 90%; max-width: 500px; border-radius: 15px; text-align: center; }
+    .close { color: var(--accent); float: right; font-size: 24px; font-weight: bold; cursor: pointer; }
+    .close:hover { color: #fff; }
+
+    @media (max-width: 768px) {
+        nav { flex-direction: column; align-items: flex-start; padding: 10px; }
+        nav .logo-container { margin-bottom: 10px; }
+        nav ul { justify-content: flex-start; }
+        .theme-toggle { margin-left: 10px; }
+    }
+</style>
+</head>
+<body id="body">
+
+<nav>
+    <div class="logo-container">
+        <h1>MIL FLEURS</h1>
+        <button class="theme-toggle" id="themeBtn">Toggle Theme</button>
+   
+    </div>
+    <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#members">Members</a></li>
+        <li><a href="#leaderboard">Leaderboard</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<section class="section" id="about">
+    <h2 class="section-title">About Us</h2>
+    <p style="text-align:center; max-width:800px; margin:auto; font-size:16px;">
+       We are MIL FLEURS, a Call of Duty Mobile clan that thrives on teamwork, skill, and fun. 
+    Friendly yet fierce, we rank up together while enjoying every battle. 
+    Join us and become part of our elite squad!
+</section>
+
+<section class="section" id="members">
+    <h2 class="section-title">Clan Members</h2>
+    <div class="members-grid" id="membersGrid"></div>
+</section>
+
+<section class="section" id="leaderboard">
+    <h2 class="section-title">Leaderboard</h2>
+    <div class="cards-grid" id="leaderboardGrid"></div>
+</section>
+
+<section class="section" id="events">
+    <h2 class="section-title">Upcoming Events</h2>
+    <div class="cards-grid" id="eventsGrid"></div>
+</section>
+<section class="section" id="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <form class="contact-form" id="contactForm">
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <textarea rows="5" placeholder="Message" required></textarea>
+        <button type="submit">Send Message</button>
+    </form>
+    <p id="thankMessage" style="text-align:center; color: var(--accent); margin-top:10px; display:none; font-weight:bold; text-shadow:0 0 5px var(--accent);">
+        Thank you for sending nigga!
+    </p>
+</section>
+
+    </form>
+</section>
+
+<!-- Modal -->
+<div id="memberModal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <h2 id="modalName"></h2>
+    <p id="modalDesc"></p>
+  </div>
+</div>
+
+<script>
+const members = [
+    {name:'Ace', img:'ace.jpg', gun:'Qq9/CBR', kills:5880, role:'Member', desc:'Ace is the MOST handsome. Expert in QQ9/CBR and versatile in all situations.'},
+    {name:'Aki', img:'Via.jpg', gun:'CBR', kills:4880, role:'Member', desc:'Aki is the sniper specialist. DL Q33 master with unmatched long-range accuracy.'},
+    {name:'Tori', img:'Grae.jpg', gun:'Holger', kills:6102, role:'Clan Master', desc:'Tori is the main rusher. Aggressive player, excels in fast-paced close combat with Fennec.'},
+    {name:'Josry', img:'josy.jpg', gun:'RPD', kills:3740, role:'Support', desc:'Josry is the support role, providing cover fire and objectives control with RPD.'},
+    {name:'Marco', img:'Marco.jpg', gun:'KRM-262', kills:2870, role:'Shotgunner', desc:'Marco specializes in shotgun combat. Dominates close quarters with KRM-262.'},
+    {name:'Chase', img:'Chase.jpg', gun:'Shotgun/Sniper', kills:4100, role:'LMG Support', desc:'Chase handles heavy weapons and suppression. Uses Holger 26 to support teammates.'},
+    {name:'Raf', img:'Raf.jpg', gun:'Sniper/smg', kills:2760, role:'Sniper', desc:'Raf is a secondary sniper and scout. Dlq master, covers flanks.'}
+];
+
+const events = [
+    {title:'Clan War ', date:'Dec 2030 20:00:00'},
+    {title:'Training Session', date:'Dec  2030  18:00:00'},
+    {title:'Scrimmage', date:'Dec  2030 20:00:00'}
+];
+
+// Render Members with flip cards
+function renderMembers() {
+    const container = document.getElementById('membersGrid');
+    container.innerHTML = '';
+    members.forEach(member => {
+        const card = document.createElement('div');
+        card.classList.add('member-card');
+        card.innerHTML = `
+            <div class="member-front">
+                <img src="${member.img}">
+                <h3>${member.name}</h3>
+            </div>
+            <div class="member-back">
+                <p>Main Gun: ${member.gun}</p>
+                <p>Kills: ${member.kills}</p>
+                <p>Role: ${member.role}</p>
+                <button onclick="openModal('${member.name}','${member.desc}')">More Info</button>
+            </div>`;
+        container.appendChild(card);
+    });
+}
+
+// Leaderboard
+function renderLeaderboard() {
+    const container = document.getElementById('leaderboardGrid');
+    container.innerHTML = '';
+    const topPlayers = [...members].sort((a,b)=>b.kills-a.kills).slice(0,3);
+    topPlayers.forEach(player => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        const percent = Math.round(player.kills / topPlayers[0].kills * 100);
+        card.innerHTML = `<h3>${player.name}</h3><p>Kills: ${player.kills}</p>
+        <div style="background: rgba(255,255,255,0.2); border-radius: 5px; margin-top:5px;">
+        <div style="width:${percent}%; background: var(--accent); padding:5px; border-radius:5px;"></div></div>`;
+        container.appendChild(card);
+    });
+}
+
+// Event countdown
+function renderEvents() {
+    const container = document.getElementById('eventsGrid');
+    container.innerHTML = '';
+    events.forEach((ev,index) => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.innerHTML = `<h3>${ev.title}</h3><p id="countdown${index}">Loading...</p>`;
+        container.appendChild(card);
+        // Countdown logic
+        setInterval(()=>{
+            const now = new Date().getTime();
+            const eventDate = new Date(ev.date).getTime();
+            const distance = eventDate - now;
+            if(distance<0){
+                document.getElementById(`countdown${index}`).innerText="Event Started!";
+                return;
+            }
+            const d=Math.floor(distance/(1000*60*60*24));
+            const h=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+            const m=Math.floor((distance%(1000*60*60))/(1000*60));
+            const s=Math.floor((distance%60000)/1000);
+            document.getElementById(`countdown${index}`).innerText=`${d}d ${h}h ${m}m ${s}s`;
+        },1000);
+    });
+}
+
+function toggleTheme() { document.body.classList.toggle('light-theme'); }
+function openModal(name,desc){ document.getElementById('modalName').innerText=name; document.getElementById('modalDesc').innerText=desc; document.getElementById('memberModal').style.display='block'; }
+function closeModal(){ document.getElementById('memberModal').style.display='none'; }
+
+document.getElementById('themeBtn').onclick=toggleTheme;
+document.getElementById('closeModal').onclick=closeModal;
+window.onclick = function(event){ if(event.target==document.getElementById('memberModal')) closeModal(); }
+
+renderMembers();
+renderLeaderboard();
+renderEvents();
+
+// Contact form thank you message
+const contactForm = document.getElementById('contactForm');
+const thankMessage = document.getElementById('thankMessage');
+
+contactForm.addEventListener('submit', function(e){
+    e.preventDefault(); // prevent page reload
+    thankMessage.style.display = 'block';
+    contactForm.reset(); // optional: clear form fields
+    // hide the message after 3 seconds
+    setTimeout(()=>{ thankMessage.style.display='none'; }, 3000);
+});
+
+</script>
+</body>
+</html>
